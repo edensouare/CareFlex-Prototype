@@ -58,14 +58,67 @@ const navItems: { label: string; icon: IconName }[] = [
 ];
 
 const scheduleDates = [
-  { day: "Mon", date: "16" },
-  { day: "Tue", date: "17" },
-  { day: "Wed", date: "18" },
-  { day: "Thu", date: "19" },
-  { day: "Fri", date: "20" },
+  { month: "December", year: "2026", day: "Monday", date: "7" },
+  { month: "December", year: "2026", day: "Tuesday", date: "8" },
+  { month: "December", year: "2026", day: "Wednesday", date: "9" },
+  { month: "December", year: "2026", day: "Thursday", date: "10" },
+  { month: "December", year: "2026", day: "Friday", date: "11" },
+  { month: "December", year: "2026", day: "Monday", date: "14" },
+  { month: "December", year: "2026", day: "Tuesday", date: "15" },
+  { month: "December", year: "2026", day: "Wednesday", date: "16" },
+  { month: "December", year: "2026", day: "Thursday", date: "17" },
+  { month: "December", year: "2026", day: "Friday", date: "18" },
+  { month: "December", year: "2026", day: "Monday", date: "21" },
+  { month: "December", year: "2026", day: "Tuesday", date: "22" },
+  { month: "December", year: "2026", day: "Wednesday", date: "23" },
+  { month: "December", year: "2026", day: "Thursday", date: "24" },
+  { month: "December", year: "2026", day: "Friday", date: "25" },
+  { month: "December", year: "2026", day: "Monday", date: "28" },
+  { month: "December", year: "2026", day: "Tuesday", date: "29" },
+  { month: "December", year: "2026", day: "Wednesday", date: "30" },
+  { month: "December", year: "2026", day: "Thursday", date: "31" },
+  { month: "January", year: "2027", day: "Friday", date: "1" },
 ];
 
 const scheduleTimes = ["9:00 AM", "10:30 AM", "1:00 PM", "2:30 PM", "4:00 PM"];
+
+type ScheduledAppointment = {
+  month: string;
+  year: string;
+  day: string;
+  date: string;
+  time: string;
+};
+
+const SCHEDULED_APPOINTMENT_KEY = "careflex-scheduled-appointment";
+
+function isScheduledAppointment(value: unknown): value is ScheduledAppointment {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "month" in value &&
+    typeof value.month === "string" &&
+    "year" in value &&
+    typeof value.year === "string" &&
+    "day" in value &&
+    typeof value.day === "string" &&
+    "date" in value &&
+    typeof value.date === "string" &&
+    "time" in value &&
+    typeof value.time === "string"
+  );
+}
+
+function loadScheduledAppointment(): ScheduledAppointment | null {
+  const savedAppointment = sessionStorage.getItem(SCHEDULED_APPOINTMENT_KEY);
+  if (!savedAppointment) return null;
+
+  const parsedAppointment: unknown = JSON.parse(savedAppointment);
+  if (isScheduledAppointment(parsedAppointment)) return parsedAppointment;
+
+  console.warn("Saved appointment data was invalid and has been ignored.");
+  return null;
+}
 
 function PortalPage({
   page,
@@ -73,6 +126,7 @@ function PortalPage({
   onVisit,
   onMessage,
   onSchedule,
+  appointment,
   fullName,
   initials,
   email,
@@ -82,6 +136,7 @@ function PortalPage({
   onVisit: () => void;
   onMessage: () => void;
   onSchedule: () => void;
+  appointment: ScheduledAppointment | null;
   fullName: string;
   initials: string;
   email: string;
@@ -93,13 +148,20 @@ function PortalPage({
     return (
       <section className="portal-page">
         <div className="page-heading"><div><p className="eyebrow">MY CARE</p><h1>Appointments</h1><p>Manage upcoming visits and review your appointment history.</p></div><button className="primary-button" onClick={onSchedule}><Icon name="calendar" size={17} /> Schedule appointment</button></div>
-        <div className="page-tabs"><button className="selected" disabled>Upcoming</button><button disabled>Past visits</button></div>
-        <article className="page-empty">
-          <span className="page-empty-icon"><Icon name="calendar" size={28} /></span>
-          <h2>No upcoming appointments</h2>
-          <p>When you book a visit, you’ll find the date, details, and preparation steps here.</p>
-          <button className="primary-button" onClick={onSchedule}>Schedule an appointment</button>
-        </article>
+        <div className="page-tabs"><button className="selected">Upcoming</button><button disabled>Past visits</button></div>
+        {appointment ? (
+          <article className="list-card">
+            <div className="list-date"><span>{appointment.month.slice(0, 3).toUpperCase()}</span><strong>{appointment.date}</strong></div>
+            <div className="list-copy"><span className="pill green">CONFIRMED</span><h3>Medication follow-up</h3><p>{appointment.day}, {appointment.month} {appointment.date}, {appointment.year} at {appointment.time} · Video visit with Dr. Elena Chen</p></div>
+          </article>
+        ) : (
+          <article className="page-empty">
+            <span className="page-empty-icon"><Icon name="calendar" size={28} /></span>
+            <h2>No upcoming appointments</h2>
+            <p>When you book a visit, you’ll find the date, details, and preparation steps here.</p>
+            <button className="primary-button" onClick={onSchedule}>Schedule an appointment</button>
+          </article>
+        )}
         <div className="page-section-heading"><div><h2>Recent visits</h2><p>Review summaries and next steps from your care team.</p></div></div>
         <article className="list-card">
           <div className="list-date"><span>JUN</span><strong>04</strong></div>
@@ -114,7 +176,7 @@ function PortalPage({
     return (
       <section className="portal-page">
         <div className="page-heading"><div><p className="eyebrow">MY HEALTH</p><h1>Lab results</h1><p>Track active tests and understand your results with context from your care team.</p></div></div>
-        <div className="page-tabs"><button className="selected" disabled>All results</button><button onClick={onLab}>In progress <span>1</span></button><button disabled>Completed</button></div>
+        <div className="page-tabs"><button className="selected">All results</button><button onClick={onLab}>In progress <span>1</span></button><button disabled>Completed</button></div>
         <article className="list-card featured-list">
           <div className="list-icon blue"><Icon name="flask" size={23} /></div>
           <div className="list-copy"><span className="pill blue">TESTING IN PROGRESS</span><h3>Comprehensive Metabolic Panel</h3><p>Collected June 6 · Results expected tomorrow by 2:00 PM</p><div className="mini-progress"><span></span></div></div>
@@ -179,150 +241,206 @@ function PortalPage({
     );
   }
 
-  if (page === "Help & support") {
-    return (
-      <section className="portal-page">
-        <div className="page-heading"><div><p className="eyebrow">SUPPORT</p><h1>How can we help?</h1>
-        <p>
-          CareFlex helps you manage your appointments, communicate
-          with your care team, track lab results, and access your
-          health records. Find instructions below to get started.
-        </p>
-        
-        </div></div>
-        <div className="record-grid support-grid">
-          <button
-            onClick={() => setHelpTopic("account")}
-            aria-expanded={helpTopic === "account"}
-          >
-            <span className="list-icon green">
-              <Icon name="link" size={22} />
-            </span>
-            <div>
-              <strong>Account & connections</strong>
-              <small>Help with your account</small>
-            </div>
-            <Icon name="chevron" size={17} />
-          </button>
-          <button onClick={onMessage}><span className="list-icon blue"><Icon name="message" size={22} /></span><div><strong>Contact your care team</strong><small>Questions about your health</small></div><Icon name="chevron" size={17} /></button>
-          <button
-            onClick={() => setHelpTopic("technical")}
-            aria-expanded={helpTopic === "technical"}
-          >
-            <span className="list-icon lavender">
-              <Icon name="help" size={22} />
-            </span>
-            <div>
-              <strong>Technical support</strong>
-              <small>Help using CareFlex</small>
-            </div>
-            <Icon name="chevron" size={17} />
-          </button>
+if (page === "Help & support") {
+  return (
+    <section className="portal-page">
+      <div className="page-heading">
+        <div>
+          <p className="eyebrow">SUPPORT</p>
+          <h1>How can we help?</h1>
+          <p>
+            CareFlex helps you manage your appointments,
+            communicate with your care team, track lab results,
+            and access your health records.
+          </p>
         </div>
+      </div>
 
-                {helpTopic === "account" && (
-          <article className="support-panel">
-            <h2>Account & connections</h2>
-            <p>
-              Go to Profile & settings in the sidebar to view
-              your account information and connected provider.
-            </p>
-            <p>
-              Provider connections are simulated in demo mode.
-            </p>
-            <button
-              className="secondary-button"
-              onClick={() => setHelpTopic("")}
-            >
-              Close
-            </button>
-          </article>
-        )}
+      <div className="record-grid support-grid">
+        <button
+          onClick={() => setHelpTopic("account")}
+          aria-expanded={helpTopic === "account"}
+        >
+          <span className="list-icon green">
+            <Icon name="link" size={22} />
+          </span>
+          <div>
+            <strong>Account & connections</strong>
+            <small>Help with your account</small>
+          </div>
+          <Icon name="chevron" size={17} />
+        </button>
 
-        {helpTopic === "technical" && (
-          <article className="support-panel">
-            <h2>Technical support</h2>
-            <p>If you are having trouble using CareFlex, try:</p>
+        <button onClick={onMessage}>
+          <span className="list-icon blue">
+            <Icon name="message" size={22} />
+          </span>
+          <div>
+            <strong>Contact your care team</strong>
+            <small>Questions about your health</small>
+          </div>
+          <Icon name="chevron" size={17} />
+        </button>
 
-            <ol>
+        <button
+          onClick={() => setHelpTopic("technical")}
+          aria-expanded={helpTopic === "technical"}
+        >
+          <span className="list-icon lavender">
+            <Icon name="help" size={22} />
+          </span>
+          <div>
+            <strong>Technical support</strong>
+            <small>Help using CareFlex</small>
+          </div>
+          <Icon name="chevron" size={17} />
+        </button>
+      </div>
+
+      {helpTopic === "account" && (
+        <article className="support-panel">
+          <h2>Account & connections</h2>
+          <p>
+            Go to Profile & settings in the sidebar to view
+            your account information and connected provider.
+          </p>
+          <p>
+            Provider connections are simulated in demo mode.
+          </p>
+          <button
+            className="secondary-button"
+            onClick={() => setHelpTopic("")}
+          >
+            Close
+          </button>
+        </article>
+      )}
+
+      {helpTopic === "technical" && (
+        <article className="support-panel">
+          <h2>Technical support</h2>
+          <p>If you are having trouble using CareFlex, try:</p>
+          <ol>
             <li>Refresh the page.</li>
             <li>Check your internet connection.</li>
             <li>Log out and sign back in.</li>
-            <li>Review the frequently asked questions below.</li>
+            <li>Review the help guides below.</li>
           </ol>
+          <button
+            className="secondary-button"
+            onClick={() => setHelpTopic("")}
+          >
+            Close
+          </button>
+        </article>
+      )}
 
-            <button
-              className="secondary-button"
-              onClick={() => setHelpTopic("")}
-            >
-              Close
-            </button>
-          </article>
-        )}
+      <div className="page-section-heading">
+        <div>
+          <h2>Guides for common tasks</h2>
+          <p>You can also find these sections in the main menu.</p>
+        </div>
+      </div>
 
-        <div className="page-section-heading">
+      <div className="help-guide-grid">
+        <article className="help-guide">
+          <div className="help-guide-heading">
+            <span className="list-icon green">
+              <Icon name="calendar" size={22} />
+            </span>
+            <div>
+              <h3>Schedule an appointment</h3>
+              <p>Book a visit with your care team.</p>
+            </div>
+          </div>
+          <ol>
+            <li>Open <strong>Appointments</strong> from the main menu.</li>
+            <li>Select <strong>Schedule appointment</strong>.</li>
+            <li>Choose a date and time, review the details, and confirm.</li>
+          </ol>
+        </article>
+
+        <article className="help-guide">
+          <div className="help-guide-heading">
+            <span className="list-icon blue">
+              <Icon name="message" size={22} />
+            </span>
+            <div>
+              <h3>Send a message</h3>
+              <p>Ask a question without booking a visit.</p>
+            </div>
+          </div>
+          <ol>
+            <li>Open <strong>Messages</strong>, or choose <strong>Message care team</strong> on Overview.</li>
+            <li>Select <strong>New message</strong> and write your note.</li>
+            <li>Click <strong>Send message</strong>.</li>
+          </ol>
+        </article>
+
+        <article className="help-guide">
+          <div className="help-guide-heading">
+            <span className="list-icon lavender">
+              <Icon name="file" size={22} />
+            </span>
+            <div>
+              <h3>Find a visit summary</h3>
+              <p>Review notes and next steps from a past visit.</p>
+            </div>
+          </div>
+          <ol>
+            <li>Open <strong>Appointments</strong> and find <strong>Recent visits</strong>.</li>
+            <li>Select <strong>View summary</strong> to see the key takeaways and care plan.</li>
+            <li>You can also find visit records under <strong>Health records</strong>.</li>
+          </ol>
+        </article>
+
+        <article className="help-guide">
+          <div className="help-guide-heading">
+            <span className="list-icon blue">
+              <Icon name="flask" size={22} />
+            </span>
+            <div>
+              <h3>Track a lab test</h3>
+              <p>See the latest status and expected timing.</p>
+            </div>
+          </div>
+          <ol>
+            <li>Open <strong>Lab results</strong> from the main menu.</li>
+            <li>Find the test marked <strong>Testing in progress</strong>.</li>
+            <li>Select <strong>Track status</strong> to view its progress and updates.</li>
+          </ol>
+        </article>
+      </div>
+
+      <div className="page-section-heading">
         <div>
           <h2>Frequently asked questions</h2>
-          <p>Learn how to use CareFlex.</p>
+          <p>Learn more about CareFlex.</p>
         </div>
       </div>
 
       <details className="doctor-notes">
         <summary>
-  How do I schedule an appointment? <span>⌄</span>
-</summary>
+          How do I use the Overview page? <span>⌄</span>
+        </summary>
         <p>
-          Go to Appointments in the sidebar. Click Schedule
-          appointment, select a date and time, review your
-          appointment, and confirm it.
+          Click Overview in the sidebar to see your recent visits,
+          upcoming appointments, lab updates, and follow-up reminders.
         </p>
       </details>
 
       <details className="doctor-notes">
-        <summary>How do I send a message?<span>⌄</span></summary>
-        <p>
-          Go to Messages in the sidebar. Click New message,
-          type your message, and click Send message &amp; continue.
-        </p>
-      </details>
-
-      <details className="doctor-notes">
-        <summary>How do I view previous appointment results?<span>⌄</span></summary>
-        <p>
-          Go to Appointments in the sidebar. Find your previous
-          appointment under Recent visits and click View summary.
-        </p>
-      </details>
-
-      <details className="doctor-notes">
-          <summary>How do I use the Overview page?<span>⌄</span></summary>
-          <p>
-            Click Overview in the sidebar to see your recent visits,
-            upcoming appointments, lab updates, and follow-up reminders.
-          </p>
-        </details>
-
-      <details className="doctor-notes">
-        <summary>How do I track my lab results?<span>⌄</span></summary>
-        <p>
-          Go to Lab results in the sidebar. Find your lab test
-          and click Track status to see its progress.
-        </p>
-      </details>
-
-      <details className="doctor-notes">
-        <summary>How do I access my health records?<span>⌄</span></summary>
+        <summary>
+          How do I access my health records? <span>⌄</span>
+        </summary>
         <p>
           Go to Health records in the sidebar. Find your visit
           under Recent records and click Open record.
         </p>
       </details>
-
-
-
-      </section>
-    );
-  }
+    </section>
+  );
+}
 
   return (
     <section className="portal-page">
@@ -379,11 +497,12 @@ const initials = fullName
   const [labUpdates, setLabUpdates] = useState(true);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [flowOrigin, setFlowOrigin] = useState<"followup" | "message" | "schedule">("followup");
-  const [selectedDate, setSelectedDate] = useState("Wed 18");
+  const [selectedDate, setSelectedDate] = useState(scheduleDates[2]);
+  const [weekStart, setWeekStart] = useState(0);
   const [selectedTime, setSelectedTime] = useState("10:30 AM");
-  const [message, setMessage] = useState(
-    "Hi Dr. Chen, I've been taking the new medication as discussed. My symptoms have improved, but I've noticed some mild dizziness in the mornings. Is this expected?",
-  );
+  const [scheduledAppointment, setScheduledAppointment] = useState<ScheduledAppointment | null>(loadScheduledAppointment);
+  const [message, setMessage] = useState("");
+  const [shareReadings, setShareReadings] = useState(false);
 
   const openFollowUp = () => {
     setFlowOrigin("followup");
@@ -398,6 +517,22 @@ const initials = fullName
     setFlowStep(3);
   };
   const closeFlow = () => setFlowStep(0);
+  const sendMessage = () => {
+    setMessage("");
+    setShareReadings(false);
+    setFlowStep(6);
+  };
+  const confirmAppointment = () => {
+    const appointment = { ...selectedDate, time: selectedTime };
+    sessionStorage.setItem(SCHEDULED_APPOINTMENT_KEY, JSON.stringify(appointment));
+    setScheduledAppointment(appointment);
+    setFlowStep(5);
+  };
+
+  const visibleDates = scheduleDates.slice(weekStart, weekStart + 10);
+  const firstMonth = visibleDates[0].month + " " + visibleDates[0].year;
+  const lastMonth = visibleDates[visibleDates.length - 1].month + " " + visibleDates[visibleDates.length - 1].year;
+  const monthLabel = firstMonth === lastMonth ? firstMonth : firstMonth + " – " + lastMonth;
 
   return (
     <div className="app-shell">
@@ -477,18 +612,18 @@ const initials = fullName
             <div className="priority-icon"><Icon name="calendar" size={22} /></div>
             <div className="priority-content">
               <div className="priority-heading">
-                <span className="pill amber">FOLLOW-UP NEEDED</span>
-                <span className="muted">Due by June 20</span>
+                <span className={`pill ${scheduledAppointment ? "green" : "amber"}`}>{scheduledAppointment ? "FOLLOW-UP SCHEDULED" : "FOLLOW-UP NEEDED"}</span>
+                <span className="muted">{scheduledAppointment ? `${scheduledAppointment.month} ${scheduledAppointment.date} at ${scheduledAppointment.time}` : "Due by June 20"}</span>
               </div>
-              <h2>Check in about your new medication</h2>
-              <p>Dr. Chen would like to hear how you’re feeling after starting Lisinopril.</p>
+              <h2>{scheduledAppointment ? "Your medication follow-up is booked" : "Check in about your new medication"}</h2>
+              <p>{scheduledAppointment ? "Your visit with Dr. Chen is confirmed." : "Dr. Chen would like to hear how you’re feeling after starting Lisinopril."}</p>
               <div className="doctor-line">
                 <span className="doctor-avatar">EC</span>
                 <span><strong>Dr. Elena Chen</strong><small>Primary care physician</small></span>
               </div>
             </div>
             <div className="priority-actions">
-              <button className="primary-button" onClick={openFollowUp}>Review follow-up <Icon name="arrow" size={17} /></button>
+              <button className="primary-button" onClick={() => scheduledAppointment ? setActiveNav("Appointments") : openFollowUp()}>{scheduledAppointment ? "View appointment" : "Review follow-up"} <Icon name="arrow" size={17} /></button>
             </div>
           </section>
 
@@ -535,10 +670,21 @@ const initials = fullName
                 <button className="small-link" disabled>View all</button>
               </div>
               <div className="empty-calendar">
-                <div className="calendar-art"><Icon name="calendar" size={25} /><span className="mini-check"><Icon name="check" size={11} /></span></div>
-                <strong>No upcoming appointments</strong>
-                <p>Need to see your care team?</p>
-                <button className="outline-button" onClick={openSchedule}>Schedule an appointment</button>
+                {scheduledAppointment ? (
+                  <>
+                    <div className="calendar-art"><Icon name="calendar" size={25} /><span className="mini-check"><Icon name="check" size={11} /></span></div>
+                    <span className="pill green">CONFIRMED</span>
+                    <strong>Medication follow-up</strong>
+                    <p>{scheduledAppointment.day}, {scheduledAppointment.month} {scheduledAppointment.date} at {scheduledAppointment.time}</p>
+                  </>
+                ) : (
+                  <>
+                    <div className="calendar-art"><Icon name="calendar" size={25} /><span className="mini-check"><Icon name="check" size={11} /></span></div>
+                    <strong>No upcoming appointments</strong>
+                    <p>Need to see your care team?</p>
+                    <button className="outline-button" onClick={openSchedule}>Schedule an appointment</button>
+                  </>
+                )}
               </div>
               <div className="care-team">
                 <span className="doctor-avatar">EC</span>
@@ -560,6 +706,7 @@ const initials = fullName
               onVisit={() => setDetailView("visit")}
               onMessage={openMessage}
               onSchedule={openSchedule}
+              appointment={scheduledAppointment}
               fullName={fullName}
               initials={initials}
               email={user.email ?? ""}
@@ -627,7 +774,7 @@ const initials = fullName
 
       {flowStep > 0 && (
         <div className="modal-backdrop" role="presentation">
-          <section className="flow-modal" role="dialog" aria-modal="true" aria-label="Follow-up flow">
+          <section className="flow-modal" role="dialog" aria-modal="true" aria-label="Care team actions">
             <button className="modal-close" onClick={closeFlow} aria-label="Close"><Icon name="close" size={20} /></button>
             {flowStep < 5 && (
               <div className="flow-progress">
@@ -660,9 +807,10 @@ const initials = fullName
                 <label className="message-label">Your update</label>
                 <textarea value={message} onChange={(event) => setMessage(event.target.value)} maxLength={800} />
                 <div className="character-count">{message.length}/800</div>
-                <label className="check-row"><input type="checkbox" defaultChecked /><span><strong>Share recent blood pressure readings</strong><small>June 5–9 average: 122/79</small></span></label>
+                <label className="check-row"><input type="checkbox" checked={shareReadings} onChange={(event) => setShareReadings(event.target.checked)} /><span><strong>Share recent blood pressure readings</strong><small>June 5–9 average: 122/79</small></span></label>
                 <div className="privacy-inline"><Icon name="shield" size={16} /> This message is securely shared with your care team.</div>
-                <button className="primary-button full" onClick={() => setFlowStep(3)}><Icon name="send" size={17} /> Send message & continue</button>
+                <button className="primary-button full" onClick={sendMessage} disabled={message.trim() === ""}><Icon name="send" size={17} /> Send message</button>
+                {message.trim() === "" && <p className="send-hint">Write your update to continue.</p>}
               </div>
             )}
 
@@ -673,13 +821,12 @@ const initials = fullName
                 <p className="eyebrow">SCHEDULE FOLLOW-UP</p>
                 <h2>Choose a date and time</h2>
                 <p className="flow-lead">A 20-minute video visit with Dr. Elena Chen.</p>
-                <div className="month-row"><button disabled>‹</button><strong>June 2025</strong><button disabled>›</button></div>
+                <div className="month-row"><button onClick={() => setWeekStart(weekStart - 5)} disabled={weekStart === 0} aria-label="Previous week">‹</button><strong>{monthLabel}</strong><button onClick={() => setWeekStart(weekStart + 5)} disabled={weekStart + 10 >= scheduleDates.length} aria-label="Next week">›</button></div>
                 <div className="date-grid">
-                  {scheduleDates.map((item) => {
-                    const value = `${item.day} ${item.date}`;
-                    return <button key={value} className={selectedDate === value ? "selected" : ""} onClick={() => setSelectedDate(value)}><small>{item.day}</small><strong>{item.date}</strong></button>;
-                  })}
+                  {visibleDates.map((item) => <button key={item.month + item.date} className={selectedDate === item ? "selected" : ""} onClick={() => setSelectedDate(item)}><small>{item.day.slice(0, 3)}</small><strong>{item.date}</strong></button>)}
                 </div>
+                {weekStart === 0 && <p className="calendar-note">No earlier dates available</p>}
+                {weekStart + 10 >= scheduleDates.length && <p className="calendar-note">No later dates available</p>}
                 <label className="message-label">Available times</label>
                 <div className="time-grid">
                   {scheduleTimes.map((time) => <button key={time} className={selectedTime === time ? "selected" : ""} onClick={() => setSelectedTime(time)}>{time}</button>)}
@@ -694,12 +841,12 @@ const initials = fullName
                 <p className="eyebrow">CONFIRM APPOINTMENT</p>
                 <h2>Does everything look right?</h2>
                 <div className="appointment-summary">
-                  <div className="summary-date"><span>JUN</span><strong>{selectedDate.split(" ")[1]}</strong></div>
-                  <div><h3>Medication follow-up</h3><p>{selectedDate.split(" ")[0]}day, June {selectedDate.split(" ")[1]} at {selectedTime}</p><span><Icon name="video" size={15} /> Video visit · 20 minutes</span></div>
+                  <div className="summary-date"><span>{selectedDate.month.slice(0, 3).toUpperCase()}</span><strong>{selectedDate.date}</strong></div>
+                  <div><h3>Medication follow-up</h3><p>{selectedDate.day}, {selectedDate.month} {selectedDate.date} at {selectedTime}</p><span><Icon name="video" size={15} /> Video visit · 20 minutes</span></div>
                 </div>
                 <div className="provider-summary"><span className="doctor-avatar">EC</span><div><small>WITH</small><strong>Dr. Elena Chen</strong><p>Primary care physician</p></div></div>
                 <div className="info-row"><Icon name="bell" size={18} /><span><strong>We’ll remind you</strong><small>24 hours before your appointment</small></span></div>
-                <button className="primary-button full" onClick={() => setFlowStep(5)}>Confirm appointment</button>
+                <button className="primary-button full" onClick={confirmAppointment}>Confirm appointment</button>
               </div>
             )}
 
@@ -710,11 +857,22 @@ const initials = fullName
                 <h2>You’re all set, {firstName}</h2>
                 <p className="flow-lead">{flowOrigin === "schedule" ? "Your follow-up appointment is booked." : "Your follow-up is booked and your care team has received your message."}</p>
                 <div className="confirmation-card">
-                  <div className="summary-date"><span>JUN</span><strong>{selectedDate.split(" ")[1]}</strong></div>
-                  <div><strong>Medication follow-up</strong><p>{selectedDate.split(" ")[0]}day at {selectedTime}</p><span><Icon name="video" size={15} /> Video visit with Dr. Chen</span></div>
+                  <div className="summary-date"><span>{selectedDate.month.slice(0, 3).toUpperCase()}</span><strong>{selectedDate.date}</strong></div>
+                  <div><strong>Medication follow-up</strong><p>{selectedDate.day} at {selectedTime}</p><span><Icon name="video" size={15} /> Video visit with Dr. Chen</span></div>
                 </div>
                 <button className="secondary-button full" disabled><Icon name="calendar" size={17} /> Add to calendar</button>
                 <button className="primary-button full" onClick={closeFlow}>Return to dashboard</button>
+              </div>
+            )}
+
+            {flowStep === 6 && (
+              <div className="flow-content confirmation">
+                <div className="confirmation-mark"><Icon name="check" size={32} /></div>
+                <p className="eyebrow">MESSAGE SENT</p>
+                <h2>Your care team has your message</h2>
+                <p className="flow-lead">Dr. Chen and the care team usually reply in 1 day. You can message them without scheduling an appointment.</p>
+                <button className="primary-button full" onClick={closeFlow}>Return to dashboard</button>
+                <button className="secondary-button full" onClick={() => setFlowStep(3)}>Schedule an optional follow-up</button>
               </div>
             )}
           </section>
