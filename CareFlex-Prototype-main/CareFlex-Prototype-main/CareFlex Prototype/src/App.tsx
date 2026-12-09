@@ -142,6 +142,8 @@ function PortalPage({
   email: string;
 }) {
 
+  const [helpTopic, setHelpTopic] = useState("");
+
   if (page === "Appointments") {
     return (
       <section className="portal-page">
@@ -239,48 +241,206 @@ function PortalPage({
     );
   }
 
-  if (page === "Help & support") {
-    return (
-      <section className="portal-page">
-        <div className="page-heading"><div><p className="eyebrow">SUPPORT</p><h1>How can we help?</h1><p>Follow these steps to complete common tasks in CareFlex.</p></div></div>
-        <div className="page-section-heading"><div><h2>Guides for common tasks</h2><p>You can also find these sections in the main menu.</p></div></div>
-        <div className="help-guide-grid">
-          <article className="help-guide">
-            <div className="help-guide-heading"><span className="list-icon green"><Icon name="calendar" size={22} /></span><div><h3>Schedule an appointment</h3><p>Book a visit with your care team.</p></div></div>
-            <ol>
-              <li>Open <strong>Appointments</strong> from the main menu.</li>
-              <li>Select <strong>Schedule appointment</strong>.</li>
-              <li>Choose a date and time, review the details, and confirm.</li>
-            </ol>
-          </article>
-          <article className="help-guide">
-            <div className="help-guide-heading"><span className="list-icon blue"><Icon name="message" size={22} /></span><div><h3>Send a message</h3><p>Ask a question without booking a visit.</p></div></div>
-            <ol>
-              <li>Open <strong>Messages</strong>, or choose <strong>Message care team</strong> on Overview.</li>
-              <li>Select <strong>New message</strong>, write your note, and send it.</li>
-              <li>Your care team usually replies in about one day.</li>
-            </ol>
-          </article>
-          <article className="help-guide">
-            <div className="help-guide-heading"><span className="list-icon lavender"><Icon name="file" size={22} /></span><div><h3>Find a visit summary</h3><p>Review notes and next steps from a past visit.</p></div></div>
-            <ol>
-              <li>Open <strong>Appointments</strong> and find <strong>Recent visits</strong>.</li>
-              <li>Select <strong>View summary</strong> to see the key takeaways and care plan.</li>
-              <li>You can also open <strong>Health records</strong> and select a recent visit record.</li>
-            </ol>
-          </article>
-          <article className="help-guide">
-            <div className="help-guide-heading"><span className="list-icon blue"><Icon name="flask" size={22} /></span><div><h3>Track a lab test</h3><p>See the latest status and expected timing.</p></div></div>
-            <ol>
-              <li>Open <strong>Lab results</strong> from the main menu.</li>
-              <li>Find the test marked <strong>Testing in progress</strong>.</li>
-              <li>Select <strong>Track status</strong> to view its progress and updates.</li>
-            </ol>
-          </article>
+if (page === "Help & support") {
+  return (
+    <section className="portal-page">
+      <div className="page-heading">
+        <div>
+          <p className="eyebrow">SUPPORT</p>
+          <h1>How can we help?</h1>
+          <p>
+            CareFlex helps you manage your appointments,
+            communicate with your care team, track lab results,
+            and access your health records.
+          </p>
         </div>
-      </section>
-    );
-  }
+      </div>
+
+      <div className="record-grid support-grid">
+        <button
+          onClick={() => setHelpTopic("account")}
+          aria-expanded={helpTopic === "account"}
+        >
+          <span className="list-icon green">
+            <Icon name="link" size={22} />
+          </span>
+          <div>
+            <strong>Account & connections</strong>
+            <small>Help with your account</small>
+          </div>
+          <Icon name="chevron" size={17} />
+        </button>
+
+        <button onClick={onMessage}>
+          <span className="list-icon blue">
+            <Icon name="message" size={22} />
+          </span>
+          <div>
+            <strong>Contact your care team</strong>
+            <small>Questions about your health</small>
+          </div>
+          <Icon name="chevron" size={17} />
+        </button>
+
+        <button
+          onClick={() => setHelpTopic("technical")}
+          aria-expanded={helpTopic === "technical"}
+        >
+          <span className="list-icon lavender">
+            <Icon name="help" size={22} />
+          </span>
+          <div>
+            <strong>Technical support</strong>
+            <small>Help using CareFlex</small>
+          </div>
+          <Icon name="chevron" size={17} />
+        </button>
+      </div>
+
+      {helpTopic === "account" && (
+        <article className="support-panel">
+          <h2>Account & connections</h2>
+          <p>
+            Go to Profile & settings in the sidebar to view
+            your account information and connected provider.
+          </p>
+          <p>
+            Provider connections are simulated in demo mode.
+          </p>
+          <button
+            className="secondary-button"
+            onClick={() => setHelpTopic("")}
+          >
+            Close
+          </button>
+        </article>
+      )}
+
+      {helpTopic === "technical" && (
+        <article className="support-panel">
+          <h2>Technical support</h2>
+          <p>If you are having trouble using CareFlex, try:</p>
+          <ol>
+            <li>Refresh the page.</li>
+            <li>Check your internet connection.</li>
+            <li>Log out and sign back in.</li>
+            <li>Review the help guides below.</li>
+          </ol>
+          <button
+            className="secondary-button"
+            onClick={() => setHelpTopic("")}
+          >
+            Close
+          </button>
+        </article>
+      )}
+
+      <div className="page-section-heading">
+        <div>
+          <h2>Guides for common tasks</h2>
+          <p>You can also find these sections in the main menu.</p>
+        </div>
+      </div>
+
+      <div className="help-guide-grid">
+        <article className="help-guide">
+          <div className="help-guide-heading">
+            <span className="list-icon green">
+              <Icon name="calendar" size={22} />
+            </span>
+            <div>
+              <h3>Schedule an appointment</h3>
+              <p>Book a visit with your care team.</p>
+            </div>
+          </div>
+          <ol>
+            <li>Open <strong>Appointments</strong> from the main menu.</li>
+            <li>Select <strong>Schedule appointment</strong>.</li>
+            <li>Choose a date and time, review the details, and confirm.</li>
+          </ol>
+        </article>
+
+        <article className="help-guide">
+          <div className="help-guide-heading">
+            <span className="list-icon blue">
+              <Icon name="message" size={22} />
+            </span>
+            <div>
+              <h3>Send a message</h3>
+              <p>Ask a question without booking a visit.</p>
+            </div>
+          </div>
+          <ol>
+            <li>Open <strong>Messages</strong>, or choose <strong>Message care team</strong> on Overview.</li>
+            <li>Select <strong>New message</strong> and write your note.</li>
+            <li>Click <strong>Send message</strong>.</li>
+          </ol>
+        </article>
+
+        <article className="help-guide">
+          <div className="help-guide-heading">
+            <span className="list-icon lavender">
+              <Icon name="file" size={22} />
+            </span>
+            <div>
+              <h3>Find a visit summary</h3>
+              <p>Review notes and next steps from a past visit.</p>
+            </div>
+          </div>
+          <ol>
+            <li>Open <strong>Appointments</strong> and find <strong>Recent visits</strong>.</li>
+            <li>Select <strong>View summary</strong> to see the key takeaways and care plan.</li>
+            <li>You can also find visit records under <strong>Health records</strong>.</li>
+          </ol>
+        </article>
+
+        <article className="help-guide">
+          <div className="help-guide-heading">
+            <span className="list-icon blue">
+              <Icon name="flask" size={22} />
+            </span>
+            <div>
+              <h3>Track a lab test</h3>
+              <p>See the latest status and expected timing.</p>
+            </div>
+          </div>
+          <ol>
+            <li>Open <strong>Lab results</strong> from the main menu.</li>
+            <li>Find the test marked <strong>Testing in progress</strong>.</li>
+            <li>Select <strong>Track status</strong> to view its progress and updates.</li>
+          </ol>
+        </article>
+      </div>
+
+      <div className="page-section-heading">
+        <div>
+          <h2>Frequently asked questions</h2>
+          <p>Learn more about CareFlex.</p>
+        </div>
+      </div>
+
+      <details className="doctor-notes">
+        <summary>
+          How do I use the Overview page? <span>⌄</span>
+        </summary>
+        <p>
+          Click Overview in the sidebar to see your recent visits,
+          upcoming appointments, lab updates, and follow-up reminders.
+        </p>
+      </details>
+
+      <details className="doctor-notes">
+        <summary>
+          How do I access my health records? <span>⌄</span>
+        </summary>
+        <p>
+          Go to Health records in the sidebar. Find your visit
+          under Recent records and click Open record.
+        </p>
+      </details>
+    </section>
+  );
+}
 
   return (
     <section className="portal-page">

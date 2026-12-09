@@ -421,3 +421,32 @@ textarea:focus { border-color: #5e9d8c; box-shadow: 0 0 0 3px #e4f0ec; }
     font-size: 26px;
   }
 }
+
+.support-panel {
+  background: white;
+  border: 1px solid #dce4e0;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 16px;
+}
+
+.support-panel h2 {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+.support-panel p {
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.support-panel ol {
+  list-style-type: decimal;
+  padding-left: 24px;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+.support-panel li {
+  margin-bottom: 8px;
+}
