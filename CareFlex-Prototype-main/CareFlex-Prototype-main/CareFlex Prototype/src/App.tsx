@@ -87,6 +87,8 @@ function PortalPage({
   email: string;
 }) {
 
+  const [helpTopic, setHelpTopic] = useState("");
+
   if (page === "Appointments") {
     return (
       <section className="portal-page">
@@ -180,13 +182,144 @@ function PortalPage({
   if (page === "Help & support") {
     return (
       <section className="portal-page">
-        <div className="page-heading"><div><p className="eyebrow">SUPPORT</p><h1>How can we help?</h1><p>Find answers or connect with the right support team.</p></div></div>
-        <div className="support-search"><Icon name="help" size={20} /><span>Search help topics</span></div>
+        <div className="page-heading"><div><p className="eyebrow">SUPPORT</p><h1>How can we help?</h1>
+        <p>
+          CareFlex helps you manage your appointments, communicate
+          with your care team, track lab results, and access your
+          health records. Find instructions below to get started.
+        </p>
+        
+        </div></div>
         <div className="record-grid support-grid">
-          <button disabled><span className="list-icon green"><Icon name="link" size={22} /></span><div><strong>Account & connections</strong><small>Manage your provider link</small></div><Icon name="chevron" size={17} /></button>
+          <button
+            onClick={() => setHelpTopic("account")}
+            aria-expanded={helpTopic === "account"}
+          >
+            <span className="list-icon green">
+              <Icon name="link" size={22} />
+            </span>
+            <div>
+              <strong>Account & connections</strong>
+              <small>Help with your account</small>
+            </div>
+            <Icon name="chevron" size={17} />
+          </button>
           <button onClick={onMessage}><span className="list-icon blue"><Icon name="message" size={22} /></span><div><strong>Contact your care team</strong><small>Questions about your health</small></div><Icon name="chevron" size={17} /></button>
-          <button disabled><span className="list-icon lavender"><Icon name="help" size={22} /></span><div><strong>Technical support</strong><small>Help using CareFlex</small></div><Icon name="chevron" size={17} /></button>
+          <button
+            onClick={() => setHelpTopic("technical")}
+            aria-expanded={helpTopic === "technical"}
+          >
+            <span className="list-icon lavender">
+              <Icon name="help" size={22} />
+            </span>
+            <div>
+              <strong>Technical support</strong>
+              <small>Help using CareFlex</small>
+            </div>
+            <Icon name="chevron" size={17} />
+          </button>
         </div>
+
+                {helpTopic === "account" && (
+          <article className="support-panel">
+            <h2>Account & connections</h2>
+            <p>
+              Go to Profile & settings in the sidebar to view
+              your account information and connected provider.
+            </p>
+            <p>
+              Provider connections are simulated in demo mode.
+            </p>
+            <button
+              className="secondary-button"
+              onClick={() => setHelpTopic("")}
+            >
+              Close
+            </button>
+          </article>
+        )}
+
+        {helpTopic === "technical" && (
+          <article className="support-panel">
+            <h2>Technical support</h2>
+            <p>If you are having trouble using CareFlex, try:</p>
+
+            <ol>
+            <li>Refresh the page.</li>
+            <li>Check your internet connection.</li>
+            <li>Log out and sign back in.</li>
+            <li>Review the frequently asked questions below.</li>
+          </ol>
+
+            <button
+              className="secondary-button"
+              onClick={() => setHelpTopic("")}
+            >
+              Close
+            </button>
+          </article>
+        )}
+
+        <div className="page-section-heading">
+        <div>
+          <h2>Frequently asked questions</h2>
+          <p>Learn how to use CareFlex.</p>
+        </div>
+      </div>
+
+      <details className="doctor-notes">
+        <summary>
+  How do I schedule an appointment? <span>⌄</span>
+</summary>
+        <p>
+          Go to Appointments in the sidebar. Click Schedule
+          appointment, select a date and time, review your
+          appointment, and confirm it.
+        </p>
+      </details>
+
+      <details className="doctor-notes">
+        <summary>How do I send a message?<span>⌄</span></summary>
+        <p>
+          Go to Messages in the sidebar. Click New message,
+          type your message, and click Send message &amp; continue.
+        </p>
+      </details>
+
+      <details className="doctor-notes">
+        <summary>How do I view previous appointment results?<span>⌄</span></summary>
+        <p>
+          Go to Appointments in the sidebar. Find your previous
+          appointment under Recent visits and click View summary.
+        </p>
+      </details>
+
+      <details className="doctor-notes">
+          <summary>How do I use the Overview page?<span>⌄</span></summary>
+          <p>
+            Click Overview in the sidebar to see your recent visits,
+            upcoming appointments, lab updates, and follow-up reminders.
+          </p>
+        </details>
+
+      <details className="doctor-notes">
+        <summary>How do I track my lab results?<span>⌄</span></summary>
+        <p>
+          Go to Lab results in the sidebar. Find your lab test
+          and click Track status to see its progress.
+        </p>
+      </details>
+
+      <details className="doctor-notes">
+        <summary>How do I access my health records?<span>⌄</span></summary>
+        <p>
+          Go to Health records in the sidebar. Find your visit
+          under Recent records and click Open record.
+        </p>
+      </details>
+
+
+
       </section>
     );
   }
