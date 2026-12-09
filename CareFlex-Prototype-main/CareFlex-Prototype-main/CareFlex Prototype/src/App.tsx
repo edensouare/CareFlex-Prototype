@@ -58,11 +58,26 @@ const navItems: { label: string; icon: IconName }[] = [
 ];
 
 const scheduleDates = [
-  { day: "Mon", date: "16" },
-  { day: "Tue", date: "17" },
-  { day: "Wed", date: "18" },
-  { day: "Thu", date: "19" },
-  { day: "Fri", date: "20" },
+  { month: "December", year: "2026", day: "Monday", date: "7" },
+  { month: "December", year: "2026", day: "Tuesday", date: "8" },
+  { month: "December", year: "2026", day: "Wednesday", date: "9" },
+  { month: "December", year: "2026", day: "Thursday", date: "10" },
+  { month: "December", year: "2026", day: "Friday", date: "11" },
+  { month: "December", year: "2026", day: "Monday", date: "14" },
+  { month: "December", year: "2026", day: "Tuesday", date: "15" },
+  { month: "December", year: "2026", day: "Wednesday", date: "16" },
+  { month: "December", year: "2026", day: "Thursday", date: "17" },
+  { month: "December", year: "2026", day: "Friday", date: "18" },
+  { month: "December", year: "2026", day: "Monday", date: "21" },
+  { month: "December", year: "2026", day: "Tuesday", date: "22" },
+  { month: "December", year: "2026", day: "Wednesday", date: "23" },
+  { month: "December", year: "2026", day: "Thursday", date: "24" },
+  { month: "December", year: "2026", day: "Friday", date: "25" },
+  { month: "December", year: "2026", day: "Monday", date: "28" },
+  { month: "December", year: "2026", day: "Tuesday", date: "29" },
+  { month: "December", year: "2026", day: "Wednesday", date: "30" },
+  { month: "December", year: "2026", day: "Thursday", date: "31" },
+  { month: "January", year: "2027", day: "Friday", date: "1" },
 ];
 
 const scheduleTimes = ["9:00 AM", "10:30 AM", "1:00 PM", "2:30 PM", "4:00 PM"];
@@ -91,7 +106,7 @@ function PortalPage({
     return (
       <section className="portal-page">
         <div className="page-heading"><div><p className="eyebrow">MY CARE</p><h1>Appointments</h1><p>Manage upcoming visits and review your appointment history.</p></div><button className="primary-button" onClick={onSchedule}><Icon name="calendar" size={17} /> Schedule appointment</button></div>
-        <div className="page-tabs"><button className="selected" disabled>Upcoming</button><button disabled>Past visits</button></div>
+        <div className="page-tabs"><button className="selected">Upcoming</button><button disabled>Past visits</button></div>
         <article className="page-empty">
           <span className="page-empty-icon"><Icon name="calendar" size={28} /></span>
           <h2>No upcoming appointments</h2>
@@ -112,7 +127,7 @@ function PortalPage({
     return (
       <section className="portal-page">
         <div className="page-heading"><div><p className="eyebrow">MY HEALTH</p><h1>Lab results</h1><p>Track active tests and understand your results with context from your care team.</p></div></div>
-        <div className="page-tabs"><button className="selected" disabled>All results</button><button onClick={onLab}>In progress <span>1</span></button><button disabled>Completed</button></div>
+        <div className="page-tabs"><button className="selected">All results</button><button onClick={onLab}>In progress <span>1</span></button><button disabled>Completed</button></div>
         <article className="list-card featured-list">
           <div className="list-icon blue"><Icon name="flask" size={23} /></div>
           <div className="list-copy"><span className="pill blue">TESTING IN PROGRESS</span><h3>Comprehensive Metabolic Panel</h3><p>Collected June 6 · Results expected tomorrow by 2:00 PM</p><div className="mini-progress"><span></span></div></div>
@@ -246,11 +261,11 @@ const initials = fullName
   const [labUpdates, setLabUpdates] = useState(true);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [flowOrigin, setFlowOrigin] = useState<"followup" | "message" | "schedule">("followup");
-  const [selectedDate, setSelectedDate] = useState("Wed 18");
+  const [selectedDate, setSelectedDate] = useState(scheduleDates[2]);
+  const [weekStart, setWeekStart] = useState(0);
   const [selectedTime, setSelectedTime] = useState("10:30 AM");
-  const [message, setMessage] = useState(
-    "Hi Dr. Chen, I've been taking the new medication as discussed. My symptoms have improved, but I've noticed some mild dizziness in the mornings. Is this expected?",
-  );
+  const [message, setMessage] = useState("");
+  const [shareReadings, setShareReadings] = useState(false);
 
   const openFollowUp = () => {
     setFlowOrigin("followup");
@@ -265,6 +280,16 @@ const initials = fullName
     setFlowStep(3);
   };
   const closeFlow = () => setFlowStep(0);
+  const sendMessage = () => {
+    setMessage("");
+    setShareReadings(false);
+    setFlowStep(3);
+  };
+
+  const visibleDates = scheduleDates.slice(weekStart, weekStart + 10);
+  const firstMonth = visibleDates[0].month + " " + visibleDates[0].year;
+  const lastMonth = visibleDates[visibleDates.length - 1].month + " " + visibleDates[visibleDates.length - 1].year;
+  const monthLabel = firstMonth === lastMonth ? firstMonth : firstMonth + " – " + lastMonth;
 
   return (
     <div className="app-shell">
@@ -527,9 +552,10 @@ const initials = fullName
                 <label className="message-label">Your update</label>
                 <textarea value={message} onChange={(event) => setMessage(event.target.value)} maxLength={800} />
                 <div className="character-count">{message.length}/800</div>
-                <label className="check-row"><input type="checkbox" defaultChecked /><span><strong>Share recent blood pressure readings</strong><small>June 5–9 average: 122/79</small></span></label>
+                <label className="check-row"><input type="checkbox" checked={shareReadings} onChange={(event) => setShareReadings(event.target.checked)} /><span><strong>Share recent blood pressure readings</strong><small>June 5–9 average: 122/79</small></span></label>
                 <div className="privacy-inline"><Icon name="shield" size={16} /> This message is securely shared with your care team.</div>
-                <button className="primary-button full" onClick={() => setFlowStep(3)}><Icon name="send" size={17} /> Send message & continue</button>
+                <button className="primary-button full" onClick={sendMessage} disabled={message.trim() === ""}><Icon name="send" size={17} /> Send message & continue</button>
+                {message.trim() === "" && <p className="send-hint">Write your update to continue.</p>}
               </div>
             )}
 
@@ -540,13 +566,12 @@ const initials = fullName
                 <p className="eyebrow">SCHEDULE FOLLOW-UP</p>
                 <h2>Choose a date and time</h2>
                 <p className="flow-lead">A 20-minute video visit with Dr. Elena Chen.</p>
-                <div className="month-row"><button disabled>‹</button><strong>June 2025</strong><button disabled>›</button></div>
+                <div className="month-row"><button onClick={() => setWeekStart(weekStart - 5)} disabled={weekStart === 0} aria-label="Previous week">‹</button><strong>{monthLabel}</strong><button onClick={() => setWeekStart(weekStart + 5)} disabled={weekStart + 10 >= scheduleDates.length} aria-label="Next week">›</button></div>
                 <div className="date-grid">
-                  {scheduleDates.map((item) => {
-                    const value = `${item.day} ${item.date}`;
-                    return <button key={value} className={selectedDate === value ? "selected" : ""} onClick={() => setSelectedDate(value)}><small>{item.day}</small><strong>{item.date}</strong></button>;
-                  })}
+                  {visibleDates.map((item) => <button key={item.month + item.date} className={selectedDate === item ? "selected" : ""} onClick={() => setSelectedDate(item)}><small>{item.day.slice(0, 3)}</small><strong>{item.date}</strong></button>)}
                 </div>
+                {weekStart === 0 && <p className="calendar-note">No earlier dates available</p>}
+                {weekStart + 10 >= scheduleDates.length && <p className="calendar-note">No later dates available</p>}
                 <label className="message-label">Available times</label>
                 <div className="time-grid">
                   {scheduleTimes.map((time) => <button key={time} className={selectedTime === time ? "selected" : ""} onClick={() => setSelectedTime(time)}>{time}</button>)}
@@ -561,8 +586,8 @@ const initials = fullName
                 <p className="eyebrow">CONFIRM APPOINTMENT</p>
                 <h2>Does everything look right?</h2>
                 <div className="appointment-summary">
-                  <div className="summary-date"><span>JUN</span><strong>{selectedDate.split(" ")[1]}</strong></div>
-                  <div><h3>Medication follow-up</h3><p>{selectedDate.split(" ")[0]}day, June {selectedDate.split(" ")[1]} at {selectedTime}</p><span><Icon name="video" size={15} /> Video visit · 20 minutes</span></div>
+                  <div className="summary-date"><span>{selectedDate.month.slice(0, 3).toUpperCase()}</span><strong>{selectedDate.date}</strong></div>
+                  <div><h3>Medication follow-up</h3><p>{selectedDate.day}, {selectedDate.month} {selectedDate.date} at {selectedTime}</p><span><Icon name="video" size={15} /> Video visit · 20 minutes</span></div>
                 </div>
                 <div className="provider-summary"><span className="doctor-avatar">EC</span><div><small>WITH</small><strong>Dr. Elena Chen</strong><p>Primary care physician</p></div></div>
                 <div className="info-row"><Icon name="bell" size={18} /><span><strong>We’ll remind you</strong><small>24 hours before your appointment</small></span></div>
@@ -577,8 +602,8 @@ const initials = fullName
                 <h2>You’re all set, {firstName}</h2>
                 <p className="flow-lead">{flowOrigin === "schedule" ? "Your follow-up appointment is booked." : "Your follow-up is booked and your care team has received your message."}</p>
                 <div className="confirmation-card">
-                  <div className="summary-date"><span>JUN</span><strong>{selectedDate.split(" ")[1]}</strong></div>
-                  <div><strong>Medication follow-up</strong><p>{selectedDate.split(" ")[0]}day at {selectedTime}</p><span><Icon name="video" size={15} /> Video visit with Dr. Chen</span></div>
+                  <div className="summary-date"><span>{selectedDate.month.slice(0, 3).toUpperCase()}</span><strong>{selectedDate.date}</strong></div>
+                  <div><strong>Medication follow-up</strong><p>{selectedDate.day} at {selectedTime}</p><span><Icon name="video" size={15} /> Video visit with Dr. Chen</span></div>
                 </div>
                 <button className="secondary-button full" disabled><Icon name="calendar" size={17} /> Add to calendar</button>
                 <button className="primary-button full" onClick={closeFlow}>Return to dashboard</button>
