@@ -244,6 +244,7 @@ textarea:focus { border-color: #5e9d8c; box-shadow: 0 0 0 3px #e4f0ec; }
 .calendar-note { margin-top: 8px; color: #6b7773; font-size: 14px; text-align: center; }
 .date-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
 .date-grid button { height: 61px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 1px solid #dce4e1; border-radius: 8px; background: #fff; color: #566762; }
+.date-grid button:disabled { background: #f4f6f5; color: #b3bdb9; cursor: not-allowed; }
 .date-grid small { font-size: 12px; }.date-grid strong { font-size: 17px; }
 .date-grid button.selected, .time-grid button.selected { border-color: var(--green); background: var(--green-soft); color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
 .time-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
@@ -340,7 +341,6 @@ textarea:focus { border-color: #5e9d8c; box-shadow: 0 0 0 3px #e4f0ec; }
 }
 
 
-/* Demo mode welcome screen */
 
 .demo-welcome-modal {
   width: min(100%, 510px);

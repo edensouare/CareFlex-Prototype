@@ -57,28 +57,44 @@ const navItems: { label: string; icon: IconName }[] = [
   { label: "Health records", icon: "file" },
 ];
 
-const scheduleDates = [
-  { month: "December", year: "2026", day: "Monday", date: "7" },
-  { month: "December", year: "2026", day: "Tuesday", date: "8" },
-  { month: "December", year: "2026", day: "Wednesday", date: "9" },
-  { month: "December", year: "2026", day: "Thursday", date: "10" },
-  { month: "December", year: "2026", day: "Friday", date: "11" },
-  { month: "December", year: "2026", day: "Monday", date: "14" },
-  { month: "December", year: "2026", day: "Tuesday", date: "15" },
-  { month: "December", year: "2026", day: "Wednesday", date: "16" },
-  { month: "December", year: "2026", day: "Thursday", date: "17" },
-  { month: "December", year: "2026", day: "Friday", date: "18" },
-  { month: "December", year: "2026", day: "Monday", date: "21" },
-  { month: "December", year: "2026", day: "Tuesday", date: "22" },
-  { month: "December", year: "2026", day: "Wednesday", date: "23" },
-  { month: "December", year: "2026", day: "Thursday", date: "24" },
-  { month: "December", year: "2026", day: "Friday", date: "25" },
-  { month: "December", year: "2026", day: "Monday", date: "28" },
-  { month: "December", year: "2026", day: "Tuesday", date: "29" },
-  { month: "December", year: "2026", day: "Wednesday", date: "30" },
-  { month: "December", year: "2026", day: "Thursday", date: "31" },
-  { month: "January", year: "2027", day: "Friday", date: "1" },
-];
+const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+function getScheduleDates() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const current = new Date(today);
+  while (current.getDay() !== 1) {
+    current.setDate(current.getDate() - 1);
+  }
+
+  const dates = [];
+  while (dates.length < 20) {
+    if (current.getDay() !== 0 && current.getDay() !== 6) {
+      dates.push({
+        month: monthNames[current.getMonth()],
+        year: String(current.getFullYear()),
+        day: dayNames[current.getDay()],
+        date: String(current.getDate()),
+        past: current < today,
+      });
+    }
+    current.setDate(current.getDate() + 1);
+  }
+
+  return dates;
+}
+
+const scheduleDates = getScheduleDates();
+
+let firstAvailableDate = scheduleDates[0];
+for (let i = 0; i < scheduleDates.length; i++) {
+  if (!scheduleDates[i].past) {
+    firstAvailableDate = scheduleDates[i];
+    break;
+  }
+}
 
 const scheduleTimes = ["9:00 AM", "10:30 AM", "1:00 PM", "2:30 PM", "4:00 PM"];
 
@@ -497,7 +513,7 @@ const initials = fullName
   const [labUpdates, setLabUpdates] = useState(true);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [flowOrigin, setFlowOrigin] = useState<"followup" | "message" | "schedule">("followup");
-  const [selectedDate, setSelectedDate] = useState(scheduleDates[2]);
+  const [selectedDate, setSelectedDate] = useState(firstAvailableDate);
   const [weekStart, setWeekStart] = useState(0);
   const [selectedTime, setSelectedTime] = useState("10:30 AM");
   const [scheduledAppointment, setScheduledAppointment] = useState<ScheduledAppointment | null>(loadScheduledAppointment);
@@ -823,7 +839,7 @@ const initials = fullName
                 <p className="flow-lead">A 20-minute video visit with Dr. Elena Chen.</p>
                 <div className="month-row"><button onClick={() => setWeekStart(weekStart - 5)} disabled={weekStart === 0} aria-label="Previous week">‹</button><strong>{monthLabel}</strong><button onClick={() => setWeekStart(weekStart + 5)} disabled={weekStart + 10 >= scheduleDates.length} aria-label="Next week">›</button></div>
                 <div className="date-grid">
-                  {visibleDates.map((item) => <button key={item.month + item.date} className={selectedDate === item ? "selected" : ""} onClick={() => setSelectedDate(item)}><small>{item.day.slice(0, 3)}</small><strong>{item.date}</strong></button>)}
+                  {visibleDates.map((item) => <button key={item.month + item.date} className={selectedDate === item ? "selected" : ""} onClick={() => setSelectedDate(item)} disabled={item.past}><small>{item.day.slice(0, 3)}</small><strong>{item.date}</strong></button>)}
                 </div>
                 {weekStart === 0 && <p className="calendar-note">No earlier dates available</p>}
                 {weekStart + 10 >= scheduleDates.length && <p className="calendar-note">No later dates available</p>}
