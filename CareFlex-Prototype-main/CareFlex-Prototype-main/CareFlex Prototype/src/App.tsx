@@ -120,6 +120,13 @@ function loadScheduledAppointment(): ScheduledAppointment | null {
   return null;
 }
 
+type SentMessage = {
+  id: string;
+  text: string;
+  time: string;
+  shareReadings: boolean;
+};
+
 function PortalPage({
   page,
   onLab,
@@ -127,6 +134,7 @@ function PortalPage({
   onMessage,
   onSchedule,
   appointment,
+  sentMessages,
   fullName,
   initials,
   email,
@@ -137,6 +145,7 @@ function PortalPage({
   onMessage: () => void;
   onSchedule: () => void;
   appointment: ScheduledAppointment | null;
+  sentMessages: SentMessage[];
   fullName: string;
   initials: string;
   email: string;
@@ -210,6 +219,20 @@ function PortalPage({
           <div className="message-preview">
             <div className="message-person"><span className="doctor-avatar">EC</span><div><strong>Dr. Elena Chen</strong><small>Primary care physician · Usually replies in 1 day</small></div></div>
             <div className="preview-bubble"><small>DR. CHEN · TODAY AT 9:24 AM</small><p>Hi {fullName.split(" ")[0]}, your blood pressure is moving in the right direction. Please send me an update after two weeks on Lisinopril, especially if you notice dizziness or a persistent cough.</p></div>
+            {sentMessages.map((sent) => (
+            <div key={sent.id} className="sent-message">
+              <small>YOU · {sent.time}</small>
+              <p>{sent.text}</p>
+
+              {sent.shareReadings && (
+                <p>Blood pressure readings: 122/79</p>
+              )}
+
+              <small className="sent-status">
+                ✓ Sent (demo)
+              </small>
+            </div>
+          ))}
             <button className="secondary-button" onClick={onMessage}>Reply to care team <Icon name="arrow" size={15} /></button>
           </div>
         </div>
@@ -503,6 +526,7 @@ const initials = fullName
   const [scheduledAppointment, setScheduledAppointment] = useState<ScheduledAppointment | null>(loadScheduledAppointment);
   const [message, setMessage] = useState("");
   const [shareReadings, setShareReadings] = useState(false);
+  const [sentMessages, setSentMessages] = useState<SentMessage[]>([]);
 
   const openFollowUp = () => {
     setFlowOrigin("followup");
@@ -518,10 +542,24 @@ const initials = fullName
   };
   const closeFlow = () => setFlowStep(0);
   const sendMessage = () => {
-    setMessage("");
-    setShareReadings(false);
-    setFlowStep(6);
+  if (message.trim() === "") return;
+
+  const newMessage: SentMessage = {
+    id: crypto.randomUUID(),
+    text: message.trim(),
+    time: new Date().toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+    }),
+    shareReadings: shareReadings,
   };
+
+  setSentMessages(previous => [...previous, newMessage]);
+
+  setMessage("");
+  setShareReadings(false);
+  setFlowStep(6);
+};
   const confirmAppointment = () => {
     const appointment = { ...selectedDate, time: selectedTime };
     sessionStorage.setItem(SCHEDULED_APPOINTMENT_KEY, JSON.stringify(appointment));
@@ -707,6 +745,7 @@ const initials = fullName
               onMessage={openMessage}
               onSchedule={openSchedule}
               appointment={scheduledAppointment}
+              sentMessages={sentMessages}
               fullName={fullName}
               initials={initials}
               email={user.email ?? ""}
@@ -946,3 +985,5 @@ const initials = fullName
     </div>
   );
 }
+
+
