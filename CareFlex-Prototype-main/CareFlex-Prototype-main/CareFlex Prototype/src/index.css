@@ -450,3 +450,33 @@ textarea:focus { border-color: #5e9d8c; box-shadow: 0 0 0 3px #e4f0ec; }
 .support-panel li {
   margin-bottom: 8px;
 }
+
+.sent-message {
+  background: #e5f2ec;
+  border: 1px solid #cfe3d9;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 12px;
+  margin-bottom: 12px;
+  margin-left: auto;
+  width: fit-content;
+  max-width: 85%;
+  overflow-wrap: anywhere;
+}
+
+.sent-message small {
+  font-size: 12px;
+  color: #526b61;
+}
+
+.sent-message p {
+  margin-top: 8px;
+  margin-bottom: 8px;
+  white-space: pre-wrap;
+}
+
+.sent-message .sent-status {
+  display: block;
+  text-align: right;
+  color: #146b5b;
+}
