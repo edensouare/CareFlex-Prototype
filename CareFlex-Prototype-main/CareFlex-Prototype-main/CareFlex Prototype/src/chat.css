@@ -1,0 +1,13 @@
+/* inline conversation layout */
+.message-preview { min-width: 0; gap: 12px; }
+.chat-history { display: flex; flex-direction: column; gap: 14px; width: 100%; max-height: 440px; overflow-y: auto; padding: 8px 4px; }
+.chat-exchange { display: flex; flex-direction: column; gap: 14px; }
+.chat-history .preview-bubble { align-self: flex-start; margin: 0; max-width: 85%; overflow-wrap: anywhere; }
+.chat-history .sent-message { align-self: flex-end; margin: 0; max-width: 85%; padding: 14px; border-radius: 12px 4px 12px 12px; background: #245c49; color: white; overflow-wrap: anywhere; }
+.chat-history .sent-message p { color: white; white-space: pre-wrap; }
+.chat-history .sent-message small { color: #e0f2e9; }
+.chat-composer { width: 100%; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.chat-input-row { display: flex; align-items: flex-end; gap: 8px; }
+.chat-input-row textarea { flex: 1; min-width: 0; width: 100%; resize: vertical; padding: 12px; border: 1px solid #aabbb3; border-radius: 10px; font: inherit; }
+.chat-input-row button { flex-shrink: 0; }
+@media (max-width: 600px) { .chat-history { max-height: 50vh; } .chat-input-row textarea { font-size: 16px; } }

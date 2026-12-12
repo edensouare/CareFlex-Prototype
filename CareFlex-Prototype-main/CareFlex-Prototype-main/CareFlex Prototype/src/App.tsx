@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import "./chat.css";
 import { supabase } from "./supabase";
 import type { User } from "@supabase/supabase-js";
 
@@ -151,6 +152,7 @@ function PortalPage({
   onSchedule,
   appointment,
   sentMessages,
+  message, setMessage, shareReadings, setShareReadings, onSend,
   fullName,
   initials,
   email,
@@ -162,12 +164,22 @@ function PortalPage({
   onSchedule: () => void;
   appointment: ScheduledAppointment | null;
   sentMessages: SentMessage[];
+  message: string;
+  setMessage: (value: string) => void;
+  shareReadings: boolean;
+  setShareReadings: (value: boolean) => void;
+  onSend: () => void;
   fullName: string;
   initials: string;
   email: string;
 }) {
 
   const [helpTopic, setHelpTopic] = useState("");
+  const chatEnd = useRef<HTMLDivElement>(null);
+  const composer = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (page === "Messages") chatEnd.current?.scrollIntoView({ block: "nearest" });
+  }, [page, sentMessages.length]);
 
   if (page === "Appointments") {
     return (
@@ -225,7 +237,7 @@ function PortalPage({
   if (page === "Messages") {
     return (
       <section className="portal-page">
-        <div className="page-heading"><div><p className="eyebrow">CARE TEAM</p><h1>Messages</h1><p>Ask questions and stay connected with your care team.</p></div><button className="primary-button" onClick={onMessage}><Icon name="message" size={17} /> New message</button></div>
+        <div className="page-heading"><div><p className="eyebrow">CARE TEAM</p><h1>Messages</h1><p>Ask questions and stay connected with your care team.</p></div><button className="primary-button" onClick={() => composer.current?.focus()}><Icon name="message" size={17} /> New message</button></div>
         <div className="messages-layout">
           <div className="conversation-list">
             <div className="conversation selected"><span className="doctor-avatar">EC</span><div><strong>Dr. Elena Chen</strong><p>Your follow-up plan is ready...</p><small>Today · 9:24 AM</small></div><i></i></div>
@@ -234,22 +246,29 @@ function PortalPage({
           </div>
           <div className="message-preview">
             <div className="message-person"><span className="doctor-avatar">EC</span><div><strong>Dr. Elena Chen</strong><small>Primary care physician · Usually replies in 1 day</small></div></div>
-            <div className="preview-bubble"><small>DR. CHEN · TODAY AT 9:24 AM</small><p>Hi {fullName.split(" ")[0]}, your blood pressure is moving in the right direction. Please send me an update after two weeks on Lisinopril, especially if you notice dizziness or a persistent cough.</p></div>
-            {sentMessages.map((sent) => (
-            <div key={sent.id} className="sent-message">
-              <small>YOU · {sent.time}</small>
-              <p>{sent.text}</p>
-
-              {sent.shareReadings && (
-                <p>Blood pressure readings: 122/79</p>
-              )}
-
-              <small className="sent-status">
-                ✓ Sent (demo)
-              </small>
+            <div className="chat-history" role="log" aria-label="Conversation with Dr. Chen" aria-live="polite">
+              <div className="preview-bubble"><small>DR. CHEN · TODAY AT 9:24 AM</small><p>Hi {fullName.split(" ")[0]}, your blood pressure is moving in the right direction. Please send me an update after two weeks on Lisinopril, especially if you notice dizziness or a persistent cough.</p></div>
+              {sentMessages.map((sent) => (
+                <div className="chat-exchange" key={sent.id}>
+                  <div className="sent-message"><small>YOU · {sent.time}</small><p>{sent.text}</p>
+                    {sent.shareReadings && <p>Blood pressure readings: 122/79</p>}
+                    <small className="sent-status">✓ Sent (demo)</small>
+                  </div>
+                  <div className="preview-bubble"><small>CARE TEAM · SIMULATED REPLY · {sent.time}</small><p>Thank you for your update. Your message has been recorded in this demo conversation.</p></div>
+                </div>
+              ))}
+              <div ref={chatEnd} />
             </div>
-          ))}
-            <button className="secondary-button" onClick={onMessage}>Reply to care team <Icon name="arrow" size={15} /></button>
+            <form className="chat-composer" onSubmit={(event) => { event.preventDefault(); onSend(); }}>
+              <label htmlFor="chat-message">Your message</label>
+              <div className="chat-input-row">
+                <textarea id="chat-message" ref={composer} value={message} onChange={(event) => setMessage(event.target.value)} maxLength={800} rows={2} placeholder="Write a message…" />
+                <button type="submit" className="primary-button" disabled={!message.trim()}><Icon name="send" size={17} /> Send</button>
+              </div>
+              <label className="check-row"><input type="checkbox" checked={shareReadings} onChange={(event) => setShareReadings(event.target.checked)} /><span>Share recent blood pressure readings (122/79)</span></label>
+              <small>Demo only · Messages are not delivered to real providers.</small>
+            </form>
+            {sentMessages.length > 0 && <button className="secondary-button" onClick={onSchedule}>Schedule follow-up <Icon name="arrow" size={15} /></button>}
           </div>
         </div>
       </section>
@@ -411,8 +430,8 @@ if (page === "Help & support") {
           </div>
           <ol>
             <li>Open <strong>Messages</strong>, or choose <strong>Message care team</strong> on Overview.</li>
-            <li>Select <strong>New message</strong> and write your note.</li>
-            <li>Click <strong>Send message</strong>.</li>
+            <li>Write your note directly in the conversation.</li>
+            <li>Click <strong>Send</strong> to see your message and the simulated reply.</li>
           </ol>
         </article>
 
@@ -550,7 +569,9 @@ const initials = fullName
   };
   const openMessage = () => {
     setFlowOrigin("message");
-    setFlowStep(2);
+    setFlowStep(0);
+    setDetailView(null);
+    setActiveNav("Messages");
   };
   const openSchedule = () => {
     setFlowOrigin("schedule");
@@ -574,7 +595,8 @@ const initials = fullName
 
   setMessage("");
   setShareReadings(false);
-  setFlowStep(6);
+  setFlowStep(0);
+  setActiveNav("Messages");
 };
   const confirmAppointment = () => {
     const appointment = { ...selectedDate, time: selectedTime };
@@ -762,6 +784,11 @@ const initials = fullName
               onSchedule={openSchedule}
               appointment={scheduledAppointment}
               sentMessages={sentMessages}
+              message={message}
+              setMessage={setMessage}
+              shareReadings={shareReadings}
+              setShareReadings={setShareReadings}
+              onSend={sendMessage}
               fullName={fullName}
               initials={initials}
               email={user.email ?? ""}
@@ -849,7 +876,7 @@ const initials = fullName
                   <div><span>Follow up by</span><strong>June 20, 2025</strong></div>
                 </div>
                 <div className="note-box"><strong>From your visit notes</strong><p>“Monitor for dizziness or a persistent cough. Send me a message with an update, then book a brief follow-up.”</p></div>
-                <button className="primary-button full" onClick={() => setFlowStep(2)}>Send a message to Dr. Chen <Icon name="arrow" size={17} /></button>
+                <button className="primary-button full" onClick={openMessage}>Send a message to Dr. Chen <Icon name="arrow" size={17} /></button>
               </div>
             )}
 
